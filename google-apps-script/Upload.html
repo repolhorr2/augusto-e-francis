@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoUploader - Upload Photos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        .album-info {
+            background: rgba(102, 126, 234, 0.05);
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .album-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .album-id {
+            font-family: 'Monaco', 'Menlo', monospace;
+            color: #667eea;
+            font-size: 0.9rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 20px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            background: rgba(247, 250, 252, 0.5);
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #a0aec0;
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .upload-area:hover .upload-icon {
+            color: #667eea;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 30px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(247, 250, 252, 0.8);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .file-size {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .file-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .status-uploading {
+            color: #ed8936;
+        }
+
+        .status-success {
+            color: #48bb78;
+        }
+
+        .status-error {
+            color: #f56565;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #a0aec0;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+
+        .remove-btn:hover {
+            color: #f56565;
+        }
+
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 20px;
+        }
+
+        .upload-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-error {
+            background: rgba(245, 101, 101, 0.1);
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            color: #c53030;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.03);
+            border-radius: 16px;
+        }
+
+        .qr-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 30px 20px;
+            }
+            
+            .upload-area {
+                padding: 40px 20px;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h1>Upload Photos</h1>
+                <p class="subtitle">
+                    Drag and drop your photos here or click to select files. All photos will be saved to Google Drive.
+                </p>
+            </div>
+
+            <!-- Album Info -->
+            <div class="album-info" id="albumInfo" style="display: none;">
+                <div class="album-name" id="albumName">Loading...</div>
+                <div class="album-id" id="albumId"></div>
+            </div>
+
+            <!-- Error Alert -->
+            <div class="alert alert-error" id="errorAlert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorMessage"></span>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">Drop photos here or click to browse</div>
+                <div class="upload-hint">
+                    Supports JPG, PNG, GIF, WebP • Max 10MB per file
+                </div>
+            </div>
+
+            <input 
+                type="file" 
+                id="fileInput" 
+                class="file-input" 
+                multiple 
+                accept="image/*"
+                onchange="handleFileSelect(this.files)"
+            >
+
+            <!-- File List -->
+            <div class="file-list" id="fileList" style="display: none;">
+                <h3 style="margin-bottom: 16px; color: #2d3748;">Selected Photos</h3>
+                <div id="fileItems"></div>
+                
+                <button class="upload-btn" id="uploadBtn" onclick="uploadFiles()">
+                    <span id="uploadBtnText">
+                        <i class="fas fa-upload"></i>
+                        Upload Photos
+                    </span>
+                    <span id="uploadBtnLoading" style="display: none;">
+                        <div class="spinner"></div>
+                        Uploading...
+                    </span>
+                </button>
+
+                <div class="stats" id="uploadStats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-number" id="successCount">0</div>
+                        <div class="stat-label">Uploaded</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="failedCount">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalCount">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="qr-section">
+                <div class="qr-title">Share this page with guests</div>
+                <div id="qrcode"></div>
+            </div>
+
+            <div class="back-link">
+                <a href="." class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedFiles = [];
+        let albumData = null;
+        const albumId = '<?= albumId ?>';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAlbumInfo();
+            setupDragAndDrop();
+            generateQRCode();
+        });
+
+        function loadAlbumInfo() {
+            if (!albumId) {
+                showError('No album ID provided');
+                return;
+            }
+
+            google.script.run
+                .withSuccessHandler(onAlbumInfoLoaded)
+                .withFailureHandler(onAlbumInfoError)
+                .getAlbumInfo(albumId);
+        }
+
+        function onAlbumInfoLoaded(result) {
+            if (result.success) {
+                albumData = result.album;
+                document.getElementById('albumName').textContent = albumData.name;
+                document.getElementById('albumId').textContent = `Album ID: ${albumData.id}`;
+                document.getElementById('albumInfo').style.display = 'block';
+            } else {
+                showError(result.error || 'Album not found');
+            }
+        }
+
+        function onAlbumInfoError(error) {
+            showError('Error loading album: ' + error.message);
+        }
+
+        function generateQRCode() {
+            const currentUrl = window.location.href;
+            QRCode.toCanvas(document.getElementById('qrcode'), currentUrl, {
+                width: 150,
+                margin: 2,
+                color: {
+                    dark: '#2d3748',
+                    light: '#ffffff'
+                }
+            }, function (error) {
+                if (error) console.error('QR Code error:', error);
+            });
+        }
+
+        function setupDragAndDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                handleFileSelect(files);
+            });
+        }
+
+        function handleFileSelect(files) {
+            const newFiles = Array.from(files).filter(file => {
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    showError(`${file.name} is not an image file`);
+                    return false;
+                }
+
+                // Validate file size (10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    showError(`${file.name} is too large (max 10MB)`);
+                    return false;
+                }
+
+                return true;
+            });
+
+            selectedFiles = [...selectedFiles, ...newFiles];
+            updateFileList();
+            hideError();
+        }
+
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            const fileItems = document.getElementById('fileItems');
+            
+            if (selectedFiles.length === 0) {
+                fileList.style.display = 'none';
+                return;
+            }
+
+            fileList.style.display = 'block';
+            fileItems.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const fileItem = createFileItem(file, index);
+                fileItems.appendChild(fileItem);
+            });
+
+            updateStats();
+        }
+
+        function createFileItem(file, index) {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-size">${formatFileSize(file.size)}</div>
+                    </div>
+                </div>
+                <div class="file-status" id="status-${index}">
+                    <span>Ready</span>
+                </div>
+                <button class="remove-btn" onclick="removeFile(${index})">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            return item;
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            alert.style.display = 'flex';
+            setTimeout(hideError, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('errorAlert').style.display = 'none';
+        }
+
+        function uploadFiles() {
+            if (selectedFiles.length === 0) {
+                showError('Please select files to upload');
+                return;
+            }
+
+            if (!albumData) {
+                showError('Album information not loaded');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const btnText = document.getElementById('uploadBtnText');
+            const btnLoading = document.getElementById('uploadBtnLoading');
+            
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'flex';
+            uploadBtn.disabled = true;
+
+            let successCount = 0;
+            let failedCount = 0;
+            const totalCount = selectedFiles.length;
+
+            selectedFiles.forEach((file, index) => {
+                uploadSingleFile(file, index, (success) => {
+                    if (success) {
+                        successCount++;
+                    } else {
+                        failedCount++;
+                    }
+
+                    // Update progress
+                    const processed = successCount + failedCount;
+                    if (processed === totalCount) {
+                        // All files processed
+                        btnText.style.display = 'flex';
+                        btnLoading.style.display = 'none';
+                        uploadBtn.disabled = false;
+                        
+                        updateStats(successCount, failedCount, totalCount);
+                        document.getElementById('uploadStats').style.display = 'flex';
+
+                        if (successCount > 0) {
+                            // Clear successful uploads from list
+                            selectedFiles = selectedFiles.filter((_, i) => {
+                                const statusEl = document.getElementById(`status-${i}`);
+                                return !statusEl.classList.contains('status-success');
+                            });
+                            updateFileList();
+                        }
+                    }
+                });
+            });
+        }
+
+        function uploadSingleFile(file, index, callback) {
+            const statusEl = document.getElementById(`status-${index}`);
+            statusEl.className = 'file-status status-uploading';
+            statusEl.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div><span>Uploading...</span>';
+
+            // Convert file to base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fileData = e.target.result;
+                
+                google.script.run
+                    .withSuccessHandler((result) => {
+                        if (result.success) {
+                            statusEl.className = 'file-status status-success';
+                            statusEl.innerHTML = '<i class="fas fa-check"></i><span>Uploaded</span>';
+                            callback(true);
+                        } else {
+                            statusEl.className = 'file-status status-error';
+                            statusEl.innerHTML = '<i class="fas fa-times"></i><span>Failed</span>';
+                            callback(false);
+                        }
+                    })
+                    .withFailureHandler((error) => {
+                        statusEl.className = 'file-status status-error';
+                        statusEl.innerHTML = '<i class="fas fa-times"></i><span>Error</span>';
+                        console.error('Upload error:', error);
+                        callback(false);
+                    })
+                    .uploadFile(fileData, file.name, albumId);
+            };
+
+            reader.onerror = function() {
+                statusEl.className = 'file-status status-error';
+                statusEl.innerHTML = '<i class="fas fa-times"></i><span>Read Error</span>';
+                callback(false);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function updateStats(success = 0, failed = 0, total = 0) {
+            document.getElementById('successCount').textContent = success;
+            document.getElementById('failedCount').textContent = failed;
+            document.getElementById('totalCount').textContent = total || selectedFiles.length;
+        }
+    </script>
+</body>
+</html>

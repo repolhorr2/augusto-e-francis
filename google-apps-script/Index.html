@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoUploader - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .features {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .features h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        .feature-icon {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.75rem;
+            }
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">
+                <i class="fas fa-camera-retro"></i>
+            </div>
+            <h1>PhotoUploader</h1>
+            <p class="subtitle">
+                Create photo albums and share upload links with guests. All photos are saved directly to your Google Drive.
+            </p>
+
+            <div class="button-group">
+                <a href="?action=create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Create New Album
+                </a>
+                <button onclick="showAlbumInput()" class="btn btn-secondary">
+                    <i class="fas fa-upload"></i>
+                    Upload to Existing Album
+                </button>
+            </div>
+
+            <div class="features">
+                <h3>Features</h3>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-cloud feature-icon"></i>
+                        Direct Google Drive storage
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-qrcode feature-icon"></i>
+                        QR codes for easy sharing
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-envelope feature-icon"></i>
+                        Email notifications
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt feature-icon"></i>
+                        No guest login required
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>Powered by Google Apps Script</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Album Input Modal -->
+    <div id="albumModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 30px; border-radius: 16px; max-width: 400px; width: 90%; margin: 20px;">
+            <h3 style="margin-bottom: 20px; color: #2d3748;">Enter Album ID</h3>
+            <input type="text" id="albumIdInput" placeholder="Enter album ID (e.g., abc123)" style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; margin-bottom: 20px; font-size: 1rem;">
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="hideAlbumInput()" style="padding: 12px 20px; border: 2px solid #e2e8f0; background: white; border-radius: 8px; cursor: pointer;">Cancel</button>
+                <button onclick="goToAlbum()" class="btn btn-primary" style="padding: 12px 20px; border: none; border-radius: 8px;">
+                    <span class="btn-text">Go to Album</span>
+                    <span class="loading">
+                        <div class="spinner"></div>
+                        Loading...
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showAlbumInput() {
+            document.getElementById('albumModal').style.display = 'flex';
+            document.getElementById('albumIdInput').focus();
+        }
+
+        function hideAlbumInput() {
+            document.getElementById('albumModal').style.display = 'none';
+            document.getElementById('albumIdInput').value = '';
+        }
+
+        function goToAlbum() {
+            const albumId = document.getElementById('albumIdInput').value.trim();
+            
+            if (!albumId) {
+                alert('Please enter an album ID');
+                return;
+            }
+
+            // Show loading state
+            const button = document.querySelector('#albumModal .btn-primary');
+            const btnText = button.querySelector('.btn-text');
+            const loading = button.querySelector('.loading');
+            
+            btnText.style.display = 'none';
+            loading.style.display = 'flex';
+            button.disabled = true;
+
+            // Redirect to album upload page
+            window.location.href = `?album=${albumId}`;
+        }
+
+        // Handle Enter key in input
+        document.getElementById('albumIdInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                goToAlbum();
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('albumModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideAlbumInput();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoUploader Demo - Local Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .demo-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .demo-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .demo-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .demo-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list i {
+            color: #48bb78;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .qr-demo {
+            text-align: center;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+
+        .qr-demo h3 {
+            margin-bottom: 16px;
+            color: #4a5568;
+        }
+
+        #demoQR {
+            display: inline-block;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .code-preview {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .deployment-steps {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .step-content p {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            color: #92400e;
+        }
+
+        .success {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid rgba(72, 187, 120, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            color: #22543d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="demo-header">
+            <h1><i class="fas fa-camera-retro"></i> PhotoUploader Demo</h1>
+            <p>A Google Apps Script web app for guest photo uploads directly to your Google Drive</p>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Features Card -->
+            <div class="demo-card">
+                <h2><i class="fas fa-star"></i> Key Features</h2>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check"></i> Direct Google Drive storage</li>
+                    <li><i class="fas fa-check"></i> No guest authentication required</li>
+                    <li><i class="fas fa-check"></i> Album management with unique IDs</li>
+                    <li><i class="fas fa-check"></i> QR code generation</li>
+                    <li><i class="fas fa-check"></i> Email notifications</li>
+                    <li><i class="fas fa-check"></i> Mobile-responsive design</li>
+                    <li><i class="fas fa-check"></i> File validation and security</li>
+                </ul>
+            </div>
+
+            <!-- Security Card -->
+            <div class="demo-card">
+                <h2><i class="fas fa-shield-alt"></i> Security & Privacy</h2>
+                <ul class="feature-list">
+                    <li><i class="fas fa-lock"></i> Files saved only to owner's Drive</li>
+                    <li><i class="fas fa-user-shield"></i> No guest data collection</li>
+                    <li><i class="fas fa-file-image"></i> Image files only (JPG, PNG, GIF, WebP)</li>
+                    <li><i class="fas fa-weight-hanging"></i> 10MB file size limit</li>
+                    <li><i class="fas fa-envelope"></i> Upload notifications via email</li>
+                    <li><i class="fas fa-cloud"></i> Google's enterprise security</li>
+                </ul>
+            </div>
+
+            <!-- Tech Stack Card -->
+            <div class="demo-card">
+                <h2><i class="fas fa-code"></i> Technical Details</h2>
+                <ul class="feature-list">
+                    <li><i class="fas fa-cog"></i> Google Apps Script (JavaScript)</li>
+                    <li><i class="fas fa-cloud"></i> Google Drive API</li>
+                    <li><i class="fas fa-envelope"></i> Gmail API</li>
+                    <li><i class="fas fa-mobile-alt"></i> HTML5 + CSS3 + Vanilla JS</li>
+                    <li><i class="fas fa-qrcode"></i> QRCode.js for QR generation</li>
+                    <li><i class="fas fa-upload"></i> HTML5 File API</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- QR Code Demo -->
+        <div class="demo-card">
+            <h2><i class="fas fa-qrcode"></i> QR Code Demo</h2>
+            <p style="margin-bottom: 20px;">This is how guests will access your upload page:</p>
+            
+            <div class="qr-demo">
+                <h3>Scan to Upload Photos</h3>
+                <div id="demoQR"></div>
+                <p style="margin-top: 12px; font-size: 0.9rem; color: #718096;">
+                    Demo URL: https://your-script-url.com/album/abc123
+                </p>
+            </div>
+        </div>
+
+        <!-- Deployment Steps -->
+        <div class="deployment-steps">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #667eea;">
+                <i class="fas fa-rocket"></i> 5-Minute Deployment Guide
+            </h2>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Create Google Apps Script Project</h4>
+                    <p>Go to <strong>script.google.com</strong> → Click "New Project" → Name it "PhotoUploader"</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Add Code Files</h4>
+                    <p>Replace Code.gs content and add 3 HTML files (Index.html, CreateAlbum.html, Upload.html). <strong>Update your email in CONFIG!</strong></p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Enable APIs</h4>
+                    <p>Add "Drive API" and "Gmail API" services from the Services menu (gear icon)</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>Deploy Web App</h4>
+                    <p>Deploy → New deployment → Web app → Execute as: "Me" → Access: "Anyone"</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>Grant Permissions & Test</h4>
+                    <p>Authorize Drive and Gmail access → Copy Web App URL → Test creating an album!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning">
+            <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong>
+            Remember to update the ADMIN_EMAIL in Code.gs with your actual email address before deploying!
+        </div>
+
+        <div class="success">
+            <strong><i class="fas fa-info-circle"></i> Note:</strong>
+            This is a complete, ready-to-deploy solution. All code files are provided in the /app/google-apps-script/ directory.
+        </div>
+
+        <!-- Code Preview -->
+        <div class="demo-card">
+            <h2><i class="fas fa-file-code"></i> Code Structure Preview</h2>
+            <div class="code-preview">
+📁 google-apps-script/
+├── 📄 Code.gs                 # Main backend logic
+├── 📄 Index.html              # Home page
+├── 📄 CreateAlbum.html        # Album creation page
+├── 📄 Upload.html             # Photo upload page
+├── 📄 README.md               # Detailed documentation
+└── 📄 DEPLOYMENT_GUIDE.md     # Step-by-step setup
+            </div>
+            
+            <p style="margin-top: 15px;">
+                <strong>Files provided:</strong> Complete Google Apps Script project with all necessary HTML, CSS, and JavaScript code.
+                Simply copy-paste into your Apps Script project and deploy!
+            </p>
+        </div>
+
+        <div style="text-align: center; margin: 40px 0;">
+            <a href="/app/google-apps-script/README.md" class="btn btn-primary">
+                <i class="fas fa-book"></i>
+                View Full Documentation
+            </a>
+            <a href="/app/google-apps-script/DEPLOYMENT_GUIDE.md" class="btn btn-secondary">
+                <i class="fas fa-rocket"></i>
+                View Deployment Guide
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Generate demo QR code
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoUrl = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec?album=abc123';
+            
+            QRCode.toCanvas(document.getElementById('demoQR'), demoUrl, {
+                width: 180,
+                margin: 2,
+                color: {
+                    dark: '#2d3748',
+                    light: '#ffffff'
+                }
+            }, function (error) {
+                if (error) console.error('QR Code error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
